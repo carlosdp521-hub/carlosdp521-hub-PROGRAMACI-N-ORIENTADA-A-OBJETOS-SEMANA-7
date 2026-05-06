@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ventas_diarias" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="22222222-2222-2222-2222-222222222222">
+    <parameter name="fechaReporte" class="java.sql.Date"/>
+    <queryString><![CDATA[SELECT v.id AS numero_venta, v.fecha, c.nombre AS cliente, p.descripcion AS producto, v.cantidad, v.tipo_compra, v.descuento, v.total FROM ventas v INNER JOIN clientes c ON v.cliente_id = c.id INNER JOIN productos p ON v.producto_id = p.id WHERE v.fecha = $P{fechaReporte} ORDER BY v.id ASC]]></queryString>
+    <field name="numero_venta" class="java.lang.Integer"/>
+    <field name="fecha" class="java.sql.Date"/>
+    <field name="cliente" class="java.lang.String"/>
+    <field name="producto" class="java.lang.String"/>
+    <field name="cantidad" class="java.lang.Integer"/>
+    <field name="tipo_compra" class="java.lang.String"/>
+    <field name="descuento" class="java.math.BigDecimal"/>
+    <field name="total" class="java.math.BigDecimal"/>
+    <variable name="TotalGeneral" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA[$F{total}]]></variableExpression></variable>
+    <title><band height="60"><staticText><reportElement x="0" y="5" width="802" height="30"/><textElement textAlignment="Center"><font size="20" isBold="true"/></textElement><text><![CDATA[Reporte de Ventas Diarias]]></text></staticText><textField><reportElement x="0" y="38" width="802" height="18"/><textElement textAlignment="Center"/><textFieldExpression><![CDATA["Fecha consultada: " + $P{fechaReporte}]]></textFieldExpression></textField></band></title>
+    <columnHeader><band height="25">
+        <staticText><reportElement x="0" y="0" width="70" height="20"/><text><![CDATA[N° Venta]]></text></staticText>
+        <staticText><reportElement x="80" y="0" width="90" height="20"/><text><![CDATA[Fecha]]></text></staticText>
+        <staticText><reportElement x="180" y="0" width="150" height="20"/><text><![CDATA[Cliente]]></text></staticText>
+        <staticText><reportElement x="340" y="0" width="180" height="20"/><text><![CDATA[Producto]]></text></staticText>
+        <staticText><reportElement x="530" y="0" width="70" height="20"/><text><![CDATA[Cant.]]></text></staticText>
+        <staticText><reportElement x="610" y="0" width="80" height="20"/><text><![CDATA[Tipo]]></text></staticText>
+        <staticText><reportElement x="700" y="0" width="80" height="20"/><text><![CDATA[Total]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="22">
+        <textField><reportElement x="0" y="0" width="70" height="18"/><textFieldExpression><![CDATA[$F{numero_venta}]]></textFieldExpression></textField>
+        <textField><reportElement x="80" y="0" width="90" height="18"/><textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression></textField>
+        <textField><reportElement x="180" y="0" width="150" height="18"/><textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression></textField>
+        <textField><reportElement x="340" y="0" width="180" height="18"/><textFieldExpression><![CDATA[$F{producto}]]></textFieldExpression></textField>
+        <textField><reportElement x="530" y="0" width="70" height="18"/><textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression></textField>
+        <textField><reportElement x="610" y="0" width="80" height="18"/><textFieldExpression><![CDATA[$F{tipo_compra}]]></textFieldExpression></textField>
+        <textField><reportElement x="700" y="0" width="80" height="18"/><textFieldExpression><![CDATA[$F{total}]]></textFieldExpression></textField>
+    </band></detail>
+    <summary><band height="30"><textField><reportElement x="580" y="5" width="220" height="20"/><textElement textAlignment="Right"><font isBold="true"/></textElement><textFieldExpression><![CDATA["Total general: $" + $V{TotalGeneral}]]></textFieldExpression></textField></band></summary>
+</jasperReport>
