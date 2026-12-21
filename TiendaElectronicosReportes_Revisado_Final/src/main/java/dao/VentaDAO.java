@@ -19,7 +19,9 @@ public class VentaDAO {
 
         if (venta == null || venta.getProductoId() <= 0 || venta.getCantidad() <= 0
                 || venta.getClienteId() <= 0 || venta.getFecha() == null
-                || venta.getDescuento() < 0 || venta.getTotal() < 0) {
+                || !Double.isFinite(venta.getDescuento()) || venta.getDescuento() < 0
+                || !Double.isFinite(venta.getTotal()) || venta.getTotal() < 0
+                || venta.getTipoCompra() == null || venta.getTipoCompra().isBlank()) {
             return false;
         }
 
