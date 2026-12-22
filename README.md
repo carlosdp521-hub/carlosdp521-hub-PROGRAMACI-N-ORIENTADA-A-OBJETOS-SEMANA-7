@@ -24,33 +24,20 @@ Se revisó la estructura del proyecto y se corrigieron detalles para facilitar s
 - Apache Maven.
 - MySQL Server.
 
-## Base de datos
+## Base de datos y configuración
 
-Ejecutar en MySQL el archivo:
+Ejecuta en MySQL el script `TiendaElectronicosReportes_Revisado_Final/database/tienda_electronicos.sql`.
 
-```text
-database/tienda_electronicos.sql
-```
+La conexión JDBC lee variables de entorno:
 
-La conexión se configura en:
+| Variable | Desarrollo local |
+|---|---|
+| `APP_ENV` | `development` |
+| `DB_URL` | `jdbc:mysql://localhost:3306/tienda_electronicos?serverTimezone=America/Santiago` |
+| `DB_USER` | `root` |
+| `DB_PASSWORD` | Vacía solo si tu instalación local de MySQL no tiene contraseña |
 
-```text
-src/main/java/conexion/ConexionBD.java
-```
-
-Configuración por defecto:
-
-```text
-Base de datos: tienda_electronicos
-Usuario: root
-Clave: vacía
-```
-
-Si tu MySQL tiene contraseña, modifica esta línea:
-
-```java
-private static final String CLAVE = "tu_clave";
-```
+El archivo `.env.example` documenta los nombres de las variables, pero Java no carga archivos `.env` automáticamente: configura las variables en tu terminal o IDE. En producción define `APP_ENV=production`, credenciales de mínimo privilegio y una URL JDBC con TLS habilitado. No guardes claves en el código ni en Git.
 
 ## Ejecutar en VS Code
 
@@ -81,3 +68,12 @@ Antes de registrar ventas, debe existir al menos:
 - Un cliente.
 
 El sistema valida stock antes de registrar la venta y descuenta el inventario si la venta se registra correctamente.
+
+
+## Validación automatizada
+
+GitHub Actions ejecuta `mvn clean package` con JDK 17 para comprobar que el proyecto Maven compila y empaqueta correctamente. La compilación no reemplaza una prueba funcional con una instancia MySQL de prueba.
+
+## Limpieza del repositorio
+
+Los archivos generados por Maven en `target/` no se versionan. Los reportes fuente se mantienen en `src/main/resources/reportes/`.

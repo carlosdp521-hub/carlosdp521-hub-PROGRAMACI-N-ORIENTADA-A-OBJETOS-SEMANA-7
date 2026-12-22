@@ -12,10 +12,18 @@ import java.sql.SQLException;
 public class VentaDAO {
 
     public boolean registrarVenta(Venta venta) {
-        String validarStock = "SELECT cantidad FROM productos WHERE id = ?";
+        String validarStock = "SELECT cantidad FROM productos WHERE id = ? FOR UPDATE";
         String insertarVenta = "INSERT INTO ventas (fecha, cliente_id, producto_id, cantidad, tipo_compra, descuento, total) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
-        String actualizarStock = "UPDATE productos SET cantidad = cantidad - ? WHERE id = ?";
+        String actualizarStock = "UPDATE productos SET cantidad = cantidad - ? WHERE id = ? AND cantidad >= ?";
+
+        if (venta == null || venta.getProductoId() <= 0 || venta.getCantidad() <= 0
+                || venta.getClienteId() <= 0 || venta.getFecha() == null
+                || !Double.isFinite(venta.getDescuento()) || venta.getDescuento() < 0
+                || !Double.isFinite(venta.getTotal()) || venta.getTotal() < 0
+                || venta.getTipoCompra() == null || venta.getTipoCompra().isBlank()) {
+            return false;
+        }
 
         Connection con = null;
 
@@ -85,7 +93,10 @@ public class VentaDAO {
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, venta.getCantidad());
             ps.setInt(2, venta.getProductoId());
-            ps.executeUpdate();
+            ps.setInt(3, venta.getCantidad());
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("No se pudo actualizar el stock; revisa la disponibilidad.");
+            }
         }
     }
 }
